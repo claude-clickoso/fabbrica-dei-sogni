@@ -13,13 +13,13 @@ SH = SO.SH = SW * 16 / 9                 # 9:16
 
 TITOLO = ['APERTURA', 'UFFICIALE']
 DATA = 'MARTEDÌ 8 DICEMBRE'
-# orari dell'8 dicembre: 18:00 Porta Mazara (Albero dei Sogni), 18:30 Piazza della Repubblica (Loggia)
+# orari dell'8 dicembre: 18:00 Porta Mazara (Albero dei Desideri, nome confermato il 7/12), 18:30 Piazza della Repubblica (Loggia)
 VERSIONI = {
     # il ritrovo e il percorso verso la piazza
     'ritrovo': dict(ORA='DALLE ORE 18:00', LUOGO=['DA PORTA MAZARA', 'A PIAZZA DELLA REPUBBLICA'], NOTA=[]),
     # immagine singola: in evidenza l'accensione in piazza, sotto più piccolo l'appuntamento a Porta Mazara
     'piazza': dict(ORA='ORE 18:30', LUOGO=['ACCENSIONE DELLE LUCI', 'IN PIAZZA DELLA REPUBBLICA'],
-                   NOTA=['ALLE 18:00 A PORTA MAZARA', 'SI ACCENDE L’ALBERO DEI SOGNI']),
+                   NOTA=['ALLE 18:00 A PORTA MAZARA', 'SI ACCENDE L’ALBERO DEI DESIDERI']),
 }
 PERIODO = ['IL NATALE DI MARSALA', 'DALL’8 DICEMBRE 2026 AL 6 GENNAIO 2027']
 
