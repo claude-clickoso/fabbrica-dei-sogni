@@ -1,0 +1,4 @@
+pymupdf>=1.26
+numpy>=2.0
+opencv-python
+pillow>=11
