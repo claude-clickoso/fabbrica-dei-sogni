@@ -10,7 +10,7 @@ Tutti i materiali sono composti in Python a partire dagli stessi dati del progra
 | --- | --- | --- |
 | Cartello di affissione | `src/build_cartello.py` | PDF esecutivo 145×96 cm + 0,5 cm di abbondanza, CMYK FOGRA39, OutputIntent PDF/X |
 | Carosello social | `src/social.py` | 11 PNG 1080×1350 (4:5), RGB |
-| Locandina apertura 8 dicembre | `src/opening.py` | PNG 1080×1920 (9:16) per WhatsApp e Stato |
+| Locandina promozionale apertura 8 dicembre | `src/opening.py` | PNG 1080×1920 (9:16) per WhatsApp e Stato |
 
 ## Requisiti
 
