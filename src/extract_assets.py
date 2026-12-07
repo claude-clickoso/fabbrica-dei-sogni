@@ -1,9 +1,8 @@
 # Recupera dal PDF esecutivo esistente: sfondo CMYK, medaglioni (CMYK + maschera), pagina banner e logo
 import fitz, io, sys, os
 from PIL import Image, ImageCms
+from layout import FOGRA, SRGB
 SRC, A = sys.argv[1], sys.argv[2]
-FOGRA = "/Library/Application Support/Adobe/Color/Profiles/Recommended/CoatedFOGRA39.icc"
-SRGB = "/System/Library/ColorSync/Profiles/sRGB Profile.icc"
 d = fitz.open(SRC); p = d[0]
 open(f'{A}/sfondo_cmyk.jpg', 'wb').write(d.xref_stream_raw(5))
 keys = ['SALINIA', 'REGALI', 'DOLCEZZE', 'GIOCHI', 'SCHERMO', 'STORIE', 'NOTE', 'PRESEPI']

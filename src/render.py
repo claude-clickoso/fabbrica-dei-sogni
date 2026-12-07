@@ -11,8 +11,7 @@ HR = OUT_PPI / 2.54                      # px/cm uscita
 LR = 20.0                                # px/cm maschere
 OW, OH = round(PW * HR), round(PH * HR)
 LW, LH = round(PW * LR), round(PH * LR)
-FOGRA = "/Library/Application Support/Adobe/Color/Profiles/Recommended/CoatedFOGRA39.icc"
-SRGB = "/System/Library/ColorSync/Profiles/sRGB Profile.icc"
+# FOGRA e SRGB (percorsi dei profili colore) vengono da layout
 
 
 def lr(x, y):

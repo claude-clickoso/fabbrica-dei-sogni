@@ -13,6 +13,27 @@ F_SEMI = f"{ASSETS}/font/Antonio-SemiBold.ttf"
 F_REG = f"{ASSETS}/font/Antonio-Regular.ttf"
 F_MED = f"{ASSETS}/font/Antonio-Medium.ttf"
 
+
+def risorsa(env, *candidati):
+    """Risorsa di sistema (profilo colore, font): la variabile d'ambiente `env` se impostata,
+    altrimenti il primo percorso esistente; se non ne esiste nessuno, il primo candidato."""
+    if os.environ.get(env):
+        return os.environ[env]
+    return next((p for p in candidati if os.path.exists(p)), candidati[0])
+
+
+_ADOBE_WIN = os.path.join(os.environ.get("CommonProgramFiles", r"C:\Program Files\Common Files"),
+                          "Adobe", "Color", "Profiles", "Recommended")
+_COLOR_WIN = os.path.join(os.environ.get("SystemRoot", r"C:\Windows"), "System32", "spool", "drivers", "color")
+# profili colore: macOS, poi Windows; FDS_FOGRA e FDS_SRGB per indicarne altri
+FOGRA = risorsa("FDS_FOGRA",
+                "/Library/Application Support/Adobe/Color/Profiles/Recommended/CoatedFOGRA39.icc",
+                os.path.join(_ADOBE_WIN, "CoatedFOGRA39.icc"),
+                os.path.join(_COLOR_WIN, "CoatedFOGRA39.icc"))
+SRGB = risorsa("FDS_SRGB",
+               "/System/Library/ColorSync/Profiles/sRGB Profile.icc",
+               os.path.join(_COLOR_WIN, "sRGB Color Space Profile.icm"))
+
 # --- mappa: mappatura pagina(cm, con abbondanza) <-> pixel sorgente 4032x3024, ritaglio sulle attrazioni
 SRC_W, SRC_H = 4032, 3024
 CX0, CY0, CX1, CY1 = 150, 225, 2750, 1952

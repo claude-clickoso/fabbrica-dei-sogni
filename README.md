@@ -16,8 +16,12 @@ Tutti i materiali sono composti in Python a partire dagli stessi dati del progra
 
 - Python 3.9 o successivo
 - `pip install -r requirements.txt`
-- Per il cartello: profilo colore Coated FOGRA39 (su macOS con Adobe:
-  `/Library/Application Support/Adobe/Color/Profiles/Recommended/CoatedFOGRA39.icc`)
+- Per il cartello: profilo colore Coated FOGRA39, installato con le applicazioni Adobe. Viene cercato in
+  `/Library/Application Support/Adobe/Color/Profiles/Recommended/` su macOS e in
+  `C:\Program Files\Common Files\Adobe\Color\Profiles\Recommended\` o
+  `C:\Windows\System32\spool\drivers\color\` su Windows
+- Il profilo sRGB e il Times New Roman corsivo sono quelli di sistema (macOS o Windows)
+- Per usare altri file: `FDS_FOGRA`, `FDS_SRGB`, `FDS_FONT_CITTA` con il percorso completo
 
 ## Uso
 
