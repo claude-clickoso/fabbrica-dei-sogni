@@ -45,7 +45,7 @@ REGNI = [  # chiave, luogo, testo
     ('NOTE', 'Piazza del Carmine · Ex chiesa dell’Itriella',
      'Note sotto le stelle: 26 dicembre in Piazza del Carmine; 29 e 30 dicembre.\n1 e 4 gennaio all’Ex chiesa dell’Itriella.'),
     ('PRESEPI', 'Centro città e contrade',
-     'Mostra dei presepi alla chiesa di Sant’Antonino (dall’8 dicembre al 4 gennaio) e concorso «Il presepe più bello» al Punto di informazione turistica, Via XI Maggio 102 (dal 22 dicembre al 6 gennaio). Presepi viventi: Santuario S. Padre delle Perriere (5 e 6 dicembre); Grotta della chiesa di Santa Venera (dal 18 al 22 dicembre); Borgo di Gravano, C.da Paolini (dal 26 al 29 dicembre e dal 2 al 6 gennaio); Ciavolo (26 e 27 dicembre, 2, 3, 5 e 6 gennaio).'),
+     'Mostra dei presepi alla chiesa di Sant’Antonino (dall’8 dicembre al 6 gennaio) e concorso «Il presepe più bello» al Punto di informazione turistica, Via XI Maggio 102 (dal 22 dicembre al 6 gennaio). Presepi viventi: Santuario S. Padre delle Perriere (5 e 6 dicembre); Grotta della chiesa di Santa Venera (dal 18 al 22 dicembre); Borgo di Gravano, C.da Paolini (dal 26 al 29 dicembre e dal 2 al 6 gennaio); Ciavolo (26 e 27 dicembre, 2, 3, 5 e 6 gennaio).'),
 ]
 
 PALCO = [
@@ -72,7 +72,7 @@ TEATRI = [
 
 TUTTI = [
     ('Officina dei Regali', 'Ex chiesa di San Giovannello, dal 18 al 24 dicembre. Palazzo Fici, dal 12 al 22 dicembre'),
-    ('Mostra dei presepi', 'Chiesa di Sant’Antonino, dall’8 dicembre al 4 gennaio'),
+    ('Mostra dei presepi', 'Chiesa di Sant’Antonino, dall’8 dicembre al 6 gennaio'),
     ('Concorso il presepe più bello', 'Ufficio di Informazione Turistica, Via XI Maggio 102'),
     ('Il Carretto dei Sogni', 'Via Garibaldi'),
     ('Cassetta della posta della Gentilezza', 'Ingresso Palazzo Municipale'),
