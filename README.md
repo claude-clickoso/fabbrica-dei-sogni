@@ -10,14 +10,19 @@ Tutti i materiali sono composti in Python a partire dagli stessi dati del progra
 | --- | --- | --- |
 | Cartello di affissione | `src/build_cartello.py` | PDF esecutivo 145×96 cm + 0,5 cm di abbondanza, CMYK FOGRA39, OutputIntent PDF/X |
 | Carosello social | `src/social.py` | 11 PNG 1080×1350 (4:5), RGB |
-| Locandina promozionale apertura 8 dicembre | `src/opening.py` | PNG 1080×1920 (9:16) per WhatsApp e Stato |
+| Locandina promozionale apertura 8 dicembre | `src/opening.py` | PNG 1080×1920 (9:16) per WhatsApp e Stato, in due versioni: `ritrovo` e `piazza` |
+| Locandina apertura con il programma del pomeriggio | `src/opening_programma.py` | PNG 1080×1920 (9:16) |
 
 ## Requisiti
 
 - Python 3.9 o successivo
 - `pip install -r requirements.txt`
-- Per il cartello: profilo colore Coated FOGRA39 (su macOS con Adobe:
-  `/Library/Application Support/Adobe/Color/Profiles/Recommended/CoatedFOGRA39.icc`)
+- Per il cartello: profilo colore Coated FOGRA39, installato con le applicazioni Adobe. Viene cercato in
+  `/Library/Application Support/Adobe/Color/Profiles/Recommended/` su macOS e in
+  `C:\Program Files\Common Files\Adobe\Color\Profiles\Recommended\` o
+  `C:\Windows\System32\spool\drivers\color\` su Windows
+- Il profilo sRGB e il Times New Roman corsivo sono quelli di sistema (macOS o Windows)
+- Per usare altri file: `FDS_FOGRA`, `FDS_SRGB`, `FDS_FONT_CITTA` con il percorso completo
 
 ## Uso
 
@@ -27,7 +32,9 @@ Da dentro `src/`:
 python3 build_cartello.py ../out/Cartello.pdf   # esecutivo di stampa
 python3 verify.py ../out/Cartello.pdf           # controlla TrimBox, OutputIntent, maschere e colori
 python3 social.py ../out/social                 # carosello
-python3 opening.py ../out/apertura.png          # locandina dell'apertura
+python3 opening.py ../out/apertura.png          # locandina dell'apertura (ritrovo a Porta Mazara)
+python3 opening.py ../out/apertura_piazza.png piazza        # in evidenza l'accensione in piazza
+python3 opening_programma.py ../out/apertura_programma.png  # con il programma del pomeriggio
 ```
 
 Le risorse grafiche vengono lette da `assets/`; per usarne altre impostare `FDS_ASSETS=/percorso/assets`.
@@ -44,7 +51,7 @@ In `src/cartello.py`:
 - `WEEKEND`: le Meraviglie
 - `CONTRADE`: fuori dal centro, nelle contrade
 
-La locandina dell'apertura ha i suoi testi in cima a `src/opening.py`.
+Le locandine dell'apertura hanno i loro testi in cima a `src/opening.py` e a `src/opening_programma.py`.
 
 ## Risorse (`assets/`)
 

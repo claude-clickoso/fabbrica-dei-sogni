@@ -2,7 +2,10 @@
 from scene import *
 from compose import DECL, BANNER
 
-F_CITTA = '/System/Library/Fonts/Supplemental/Times New Roman Italic.ttf'
+# Times New Roman corsivo: macOS, poi Windows; FDS_FONT_CITTA per indicarne un altro
+F_CITTA = risorsa('FDS_FONT_CITTA',
+                  '/System/Library/Fonts/Supplemental/Times New Roman Italic.ttf',
+                  os.path.join(os.environ.get('SystemRoot', r'C:\Windows'), 'Fonts', 'timesi.ttf'))
 BLU_STEMMA = hx('#2D499A')
 STEMMA_NOCAP = fitz.Rect(1270.6, 5014.84, 1505.56, 5372.6)    # stemma vettoriale senza la piccola didascalia
 LOGO_R = 247.5 / 566.93                                       # raggio anello / lato pagina (declinazioni p0)
