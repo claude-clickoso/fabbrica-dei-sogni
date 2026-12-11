@@ -53,7 +53,7 @@ PALCO = [
     ('SAB 12 DIC', 'Ninnananne siciliane, omaggio a Rosa Balistreri - I.C. Sirtori. La magia del Natale, Cosplay e Disney Show'),
     ('GIO 17 DIC', 'Concerto di Natale delle scuole - I.C. Sturzo-Asta'),
     ('22-23 DIC', 'Natale Eclettico: animazione per bambini e spettacoli serali'),
-    ('DOM 27 DIC', 'Vivo coi sogni appesi - tributo a Ultimo'),
+    ('DOM 27 DIC', 'Vivo coi sogni appesi - Vieni nel mio cuore, Ultimo Tribute Band'),
     ('MER 30 DIC', 'Il Natale che ci unisce - ANFFAS: corteo, musica e tombola'),
     ('GIO 31 DIC', 'Una notte di festa per salutare il 2027: Mario Venuti in concerto con I Musicanti. Aprono i musicisti del territorio, a seguire DJ set. Presenta Vittoria Abbenante'),
     ('DOM 3 GEN', 'Natale in Musical - Nomea'),
@@ -71,7 +71,7 @@ TEATRI = [
 ]
 
 TUTTI = [
-    ('Officina dei Regali', 'Ex chiesa di San Giovannello, fino al 24 dicembre. Palazzo Fici, dal 12 al 22 dicembre'),
+    ('Officina dei Regali', 'Ex chiesa di San Giovannello, dal 18 al 24 dicembre. Palazzo Fici, dal 12 al 22 dicembre'),
     ('Mostra dei presepi', 'Chiesa di Sant’Antonino, dall’8 dicembre al 4 gennaio'),
     ('Concorso il presepe più bello', 'Ufficio di Informazione Turistica, Via XI Maggio 102'),
     ('Il Carretto dei Sogni', 'Via Garibaldi'),
