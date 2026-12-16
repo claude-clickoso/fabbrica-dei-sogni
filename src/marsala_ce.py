@@ -9,7 +9,7 @@ from PIL import Image as PI, ImageCms
 import scene, render2, render, fix_smask
 from scene import *
 from cartello import wrap, fit, TAN, SUB, QR_CLIP
-from branding import logo_colorato, stemma
+from branding import logo_colorato, stemma, LOGO_R, DECL
 from compose import BANNER
 from render2 import draw_shadow
 
@@ -381,6 +381,8 @@ def right_page():
 
 
 # ================================================================== montaggio
+FDS_TIMBRO = (8.90, 3.58, 1.85)       # centro x, y e diametro dell'anello (cm, rifilo): a destra dell'albero, sotto i loghi
+
 def build(M, out):
     left_img, lrect, logos, boxes = left_panel(M)
     rdoc, k, split = right_page()
@@ -388,6 +390,9 @@ def build(M, out):
     page.insert_image(R(*lrect), pixmap=left_img, keep_proportion=False)
     for pm, r in logos:
         page.insert_image(R(*r), pixmap=pm, keep_proportion=False)
+    cx, cy, d = FDS_TIMBRO                                            # logo FdS vettoriale (CMYK nativo), senza disco
+    S = d / (2 * LOGO_R)
+    page.show_pdf_page(R(cx - S / 2, cy - S / 2, cx + S / 2, cy + S / 2), fitz.open(DECL), 0)
     rp = rdoc[0]
     clip = fitz.Rect(VB * PT, 0, rp.rect.width, rp.rect.height)        # senza l'abbondanza a sinistra
     page.show_pdf_page(R(HALF, -BL, TW + BL, TH + BL), rdoc, 0, clip=clip, keep_proportion=False)
