@@ -35,6 +35,12 @@ def to_cmyk_img(im):
     return ImageCms.applyTransform(im.convert('RGB'), _tr['p'])
 
 
+def cmyk_flate(im):
+    """PIL RGB -> fitz.Pixmap CMYK senza perdita (niente artefatti JPEG sui bordi netti)"""
+    c = to_cmyk_img(im)
+    return fitz.Pixmap(fitz.csCMYK, c.width, c.height, c.tobytes(), False)
+
+
 def cmyk_jpeg(im, q=95):
     b = io.BytesIO(); to_cmyk_img(im).save(b, 'JPEG', quality=q, subsampling=0); return b.getvalue()
 
@@ -89,6 +95,17 @@ def left_panel(M):
     mask = cv2.dilate(mask * 255, np.ones((9, 9), np.uint8))
     a = cv2.inpaint(a, mask, 7, cv2.INPAINT_TELEA)
 
+    # bordo crema/fascia bordeaux pulito: nell'originale c'è un filo bianco con alone,
+    # più marcato nel riquadro del vecchio logo Clickoso (si vede alzando la saturazione)
+    yb = next(y for y in range(int(h * 0.85), h) if a[y, 30, 1] < 90)        # prima riga piena della fascia
+    xs = slice(0, SEARCH['clickoso'][0])                                       # crema fuori dal vecchio riquadro
+    ref = np.median(a[yb - 10, xs].astype(np.float32), 0)
+    for y in range(yb - 24, yb - 1):
+        row = np.median(a[y, xs].astype(np.float32), 0) if y < yb - 10 else ref
+        a[y] = np.round(row).astype(np.uint8)
+    bar = np.median(a[yb + 4:yb + 11].astype(np.float32), 0)                  # fascia, colonna per colonna
+    a[yb - 1:yb + 4] = np.round(bar).astype(np.uint8)[None]
+
     # adattamento al pannello 110x140: altezza piena, fondo crema e fascia estesi ai lati e in abbondanza
     ppc = h / TH
     ix0 = (HALF - w / ppc) / 2                                # x della locandina nel rifilo (cm)
@@ -122,7 +139,7 @@ def left_panel(M):
     ck = crop_alpha(PI.open(m['clickoso']).convert('RGBA'))
     logos = [place(st, boxes['stemma']), place(mo, boxes['monsu']), place(um, boxes['umat']),
              place(ck, boxes['clickoso'])]
-    return cmyk_jpeg(out), rect, logos, boxes
+    return cmyk_flate(out), rect, logos, boxes
 
 
 # ================================================================== metà destra: programma dal 20 dicembre
@@ -365,10 +382,10 @@ def right_page():
 
 # ================================================================== montaggio
 def build(M, out):
-    left_jpg, lrect, logos, boxes = left_panel(M)
+    left_img, lrect, logos, boxes = left_panel(M)
     rdoc, k, split = right_page()
     doc = fitz.open(); page = doc.new_page(width=PW_ * PT, height=PH_ * PT)
-    page.insert_image(R(*lrect), stream=left_jpg, keep_proportion=False)
+    page.insert_image(R(*lrect), pixmap=left_img, keep_proportion=False)
     for pm, r in logos:
         page.insert_image(R(*r), pixmap=pm, keep_proportion=False)
     rp = rdoc[0]
