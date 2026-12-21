@@ -1,9 +1,10 @@
 # Esecutivo "Marsala C'è" 220x140 mm (abbondanza 3 mm), CMYK FOGRA39
-#  - metà sinistra 110x140: locandina dell'evento (PNG del cliente) con i loghi sostituiti dai file forniti
-#  - metà destra 110x140: programma della Fabbrica dei Sogni dal 20 dicembre (dati dal sito)
-# uso: python3 marsala_ce.py <cartella_materiale> <out.pdf>
-# la cartella contiene: L*Albero*.png, LOGO UMAT PDF.pdf, Immagine ChatGPT … 11_25_58 (Accademia dei Monsù),
-#                       … 11_26_07 (stemma Comune), … 11_27_42 (Clickoso bianco)
+#  - metà sinistra 110x140: locandina dell'evento (immagine del cliente)
+#  - metà destra 110x140: programma della Fabbrica dei Sogni da una data in poi (dati dal sito)
+# uso: python3 marsala_ce.py <uscita> <cartella_materiale> <out.pdf>      uscita: 18dic | 23dic
+#  18dic: L*Albero*.png con i loghi sostituiti: LOGO UMAT PDF.pdf, Immagine ChatGPT … 11_25_58 (Accademia dei Monsù),
+#         … 11_26_07 (stemma Comune), … 11_27_42 (Clickoso bianco) + timbro FdS a destra dell'albero
+#  23dic: immagine-77*.png (Capodanno con Mario Venuti) a tutta larghezza, fondo esteso in abbondanza
 import sys, io, re, glob, numpy as np, cv2, fitz
 from PIL import Image as PI, ImageCms
 import scene, render2, render, fix_smask
@@ -142,14 +143,40 @@ def left_panel(M):
     return cmyk_flate(out), rect, logos, boxes
 
 
-# ================================================================== metà destra: programma dal 20 dicembre
+def stretch(a, L, Rr, T, B, sig=6):
+    """estende l'immagine (float32 HxWx3) con le colonne/righe di bordo ammorbidite"""
+    def blur(c, ax):                                      # ax 0: lungo y (colonna), 1: lungo x (riga)
+        return cv2.GaussianBlur(c, (1, 0), 0.01, sigmaY=sig) if ax == 0 else cv2.GaussianBlur(c, (0, 1), sig, sigmaY=0.01)
+    col_l = blur(a[:, :3].mean(1, keepdims=True), 0); col_r = blur(a[:, -3:].mean(1, keepdims=True), 0)
+    a = np.concatenate([np.repeat(col_l, L, 1), a, np.repeat(col_r, Rr, 1)], 1)
+    row_t = blur(a[:3].mean(0, keepdims=True), 1); row_b = blur(a[-3:].mean(0, keepdims=True), 1)
+    return np.concatenate([np.repeat(row_t, T, 0), a, np.repeat(row_b, B, 0)], 0)
+
+
+def left_poster(M, pattern, up=2):
+    """locandina a tutta larghezza del pannello (11 cm), centrata in altezza; fondo esteso fino all'abbondanza"""
+    im = PI.open(sorted(glob.glob(f'{M}/{pattern}'))[0]).convert('RGB')
+    a = cv2.resize(np.asarray(im), None, fx=up, fy=up, interpolation=cv2.INTER_LANCZOS4)  # interpolazione per il RIP
+    h, w = a.shape[:2]
+    ppc = w / HALF
+    iy0 = (TH - h / ppc) / 2
+    L = int(round(BL * ppc)); Rr = int(round(0.15 * ppc))
+    T = int(round((iy0 + BL) * ppc)); B = int(round((TH - iy0 - h / ppc + BL) * ppc))
+    ext = stretch(a.astype(np.float32), L, Rr, T, B)
+    out = PI.fromarray(np.clip(ext, 0, 255).astype(np.uint8))
+    rect = (-L / ppc, iy0 - T / ppc, HALF + Rr / ppc, iy0 + (h + B) / ppc)
+    print('locandina', im.size, 'ppi alla misura finale', round(im.width / (HALF / 2.54)), 'altezza cm', round(h / ppc, 2))
+    return cmyk_flate(out), rect, [], {}
+
+
+# ================================================================== metà destra: programma da una data in poi
 # progettata su una pagina "virtuale" larga 40 (come le slide) e poi ridotta a 110 mm
 VW = 40.0; VS = VW / HALF; VH = TH * VS; VB = BL * VS
 M_ = 1.2
 BROWN = hx('#7A5A48')
 
-# dati dal sito (fds_list_program 20/12/2026 – 06/01/2027)
-DAYS = [
+# dati dal sito (fds_list_program 20/12/2026 – 06/01/2027, letto il 16/12)
+DAYS_18 = [
     ('DOM 20 DIC', [
         ('Il Record dei Sogni – l’albero di cassata da record', 'Complesso monumentale San Pietro'),
         ('Babbo Natale in Vespa', 'per le vie del centro storico, 16–20'),
@@ -181,7 +208,7 @@ DAYS = [
     ('MER 6 GEN', [('La Befana scende dal Palazzo', 'Palazzo VII Aprile')]),
 ]
 
-VISITARE = [
+VISITARE_18 = [
     ('Mostra dei Presepi', 'Chiesa di S. Antonino, fino al 6 gennaio'),
     ('XXI Concorso «Il Presepe più Bello»', 'Ufficio Turistico, dal 22 dicembre'),
     ('Officina dei Regali', 'Ex Chiesa di San Giovannello, fino al 24 dicembre'),
@@ -190,11 +217,80 @@ VISITARE = [
     ('Al cinema con animazione teatrale', 'San Pietro, 20 e 27 dicembre e 3 gennaio, ore 17'),
 ]
 
-PRESEPI = [
+PRESEPI_18 = [
     ('Plesso San Carlo', 'Grotta della Chiesa di Santa Venera, 20–22 dicembre'),
     ('Ciavolo', '26 e 27 dicembre, 2, 3, 5 e 6 gennaio, 16–21'),
     ('Gravano', '26–29 dicembre e 2–6 gennaio, 16–20:30'),
 ]
+
+# dati dal sito (fds_list_program 23/12/2026 – 06/01/2027, letto il 21/12)
+DAYS_23 = [                     # esclusi per leggibilità i laboratori al Social Housing AMAbilina
+    ('MER 23 DIC', [
+        ('Concerto di Natale dell’IC «Mario Nuccio»', 'Piazza della Repubblica, ore 16:30'),
+        ('Natale Eclettico', 'Piazza della Repubblica, 17–20 e 21–24'),
+        ('Degustazione di vino natalizia', 'Monumento ai Mille, 18:30–23:30'),
+        ('Concerto di Natale MeMA Symphony', 'Teatro Impero, ore 21'),
+        ('La Voce del Natale', 'anche il 24, Piazza dell’Addolorata'),
+    ]),
+    ('SAB 26 DIC', [
+        ('Marsala On the Road', 'itinerante, pomeriggio'),
+        ('Xmas Candlelight Concert', 'Piazza del Carmine, ore 20'),
+    ]),
+    ('DOM 27 DIC', [
+        ('Canto di Natale – lettura teatrale', 'Palazzo VII Aprile, ore 17 e 18'),
+        ('Così Celeste', 'Teatro Impero, ore 18:30'),
+        ('Amurispina', 'Teatro Comunale Sollima, ore 21'),
+        ('Vivo coi sogni appesi – Vieni nel mio cuore, Ultimo Tribute Band', 'Piazza della Repubblica, ore 21'),
+    ]),
+    ('LUN 28 DIC', [
+        ('Passione e radici', 'Palazzo Fici, ore 18'),
+        ('Deborah Moncrief & New Millennium Gospel Singers', 'Teatro Impero'),
+    ]),
+    ('MAR 29 DIC', [
+        ('La Fabbrica delle Note all’Itriella', 'anche il 30 dicembre e il 1° gennaio, ore 18'),
+    ]),
+    ('MER 30 DIC', [
+        ('Il Natale che ci unisce', 'per le vie del centro storico, ore 16:30'),
+    ]),
+    ('GIO 31 DIC', [('Capodanno in piazza con Mario Venuti', 'Piazza della Repubblica, ore 22')]),
+    ('DOM 3 GEN', [
+        ('Flash mob delle scuole di danza', 'Espressione Danza, dalla Chiesa Madre a Porta Garibaldi, ore 17'),
+        ('Natale in Musical', 'Piazza della Repubblica'),
+    ]),
+    ('LUN 4 GEN', [
+        ('SdG Christmas Edition – basket 3x3', 'anche il 5, Piazza della Vittoria, 9:30–20'),
+        ('Christmas Brass Song', 'Ex Chiesa dell’Itriella'),
+    ]),
+    ('MAR 5 GEN', [
+        ('Racconto di Natale – un viaggio musicale a cappella', 'Palazzo VII Aprile'),
+        ('Natale in contrada', 'Parco Sutana, la Befana e i Re Magi'),
+    ]),
+    ('MER 6 GEN', [
+        ('Flash mob delle scuole di danza', 'Diavoli Rossi, da Porta Garibaldi verso la Chiesa Madre, ore 17'),
+        ('La Befana scende dal Palazzo', 'Palazzo VII Aprile'),
+    ]),
+]
+VISITARE_23 = [
+    ('Mostra dei Presepi', 'Chiesa di S. Antonino, fino al 6 gennaio'),
+    ('XXI Concorso «Il Presepe più Bello»', 'Ufficio Turistico, fino al 6 gennaio'),
+    ('Nessun pezzo mancante – il presepe di tutti', 'Madonna della Sapienza (Sappusi), fino al 6 gennaio'),
+    ('Officina dei Regali', 'Ex Chiesa di San Giovannello, fino al 24 dicembre'),
+    ('Il Carretto dei Sogni', 'Via Garibaldi, fino al 6 gennaio'),
+    ('Il tendone delle Dolcezze', 'San Pietro, 26 e 27 dicembre, 2 e 3 gennaio'),
+    ('Al cinema con animazione teatrale', 'San Pietro, 27 dicembre e 3 gennaio, ore 17'),
+]
+PRESEPI_23 = [
+    ('Ciavolo', '26 e 27 dicembre, 2, 3, 5 e 6 gennaio, 16–21'),
+    ('Gravano', '26–29 dicembre e 2–6 gennaio, 16–20:30'),
+]
+
+USCITE = {
+    '18dic': dict(days=DAYS_18, visitare=VISITARE_18, presepi=PRESEPI_18, dal='20 DICEMBRE', left='albero',
+                  title="Marsala C'è – L'Albero dei Sogni e programma La Fabbrica dei Sogni 220x140 mm"),
+    '23dic': dict(days=DAYS_23, visitare=VISITARE_23, presepi=PRESEPI_23, dal='23 DICEMBRE', left='immagine-77*.png',
+                  title="Marsala C'è – Capodanno con Mario Venuti e programma La Fabbrica dei Sogni 220x140 mm"),
+}
+U = USCITE['18dic']
 
 
 def rich(runs, size, width):
@@ -279,10 +375,10 @@ def elenco(items, x0, x1, k, col):
 def right_content(E, k, split):
     TOP = 8.7
     xm = VW / 2
-    a = mini_card(E, M_, TOP, xm - 0.3, 'GIORNO PER GIORNO', RED, agenda(DAYS[:split], M_, xm - 0.3, k), k)
-    b = mini_card(E, xm + 0.3, TOP, VW - M_, None, RED, agenda(DAYS[split:], xm + 0.3, VW - M_, k), k)
-    b = mini_card(E, xm + 0.3, b + 0.6, VW - M_, 'DA VISITARE', GREEN, elenco(VISITARE, xm + 0.3, VW - M_, k, GREEN), k)
-    b = mini_card(E, xm + 0.3, b + 0.6, VW - M_, 'PRESEPI VIVENTI', hx('#3A78E0'), elenco(PRESEPI, xm + 0.3, VW - M_, k, hx('#3A78E0')), k)
+    a = mini_card(E, M_, TOP, xm - 0.3, 'GIORNO PER GIORNO', RED, agenda(U['days'][:split], M_, xm - 0.3, k), k)
+    b = mini_card(E, xm + 0.3, TOP, VW - M_, None, RED, agenda(U['days'][split:], xm + 0.3, VW - M_, k), k)
+    b = mini_card(E, xm + 0.3, b + 0.6, VW - M_, 'DA VISITARE', GREEN, elenco(U['visitare'], xm + 0.3, VW - M_, k, GREEN), k)
+    b = mini_card(E, xm + 0.3, b + 0.6, VW - M_, 'PRESEPI VIVENTI', hx('#3A78E0'), elenco(U['presepi'], xm + 0.3, VW - M_, k, hx('#3A78E0')), k)
     return a, b
 
 
@@ -301,13 +397,13 @@ def right_elements():
     E.append(Text(M_ + 7.4, 1.7 + s * CAP + 0.6 + s2 * CAP, st, F_SEMI, s2, SUB, spacing=0.03))
     rb0, rb1 = 6.1, 7.8
     E.append(RRect(M_ + 7.4, rb0, VW - M_, rb1, 0.85, RED, stroke=WHITE, sw=0.2))
-    rt = 'IL PROGRAMMA DAL 20 DICEMBRE'
+    rt = 'IL PROGRAMMA DAL ' + U['dal']
     s3 = fit(rt, F_BOLD, VW - M_ - 7.4 - M_ - 2.0, 1.1)
     E.append(Text((M_ + 7.4 + VW - M_) / 2, (rb0 + rb1) / 2 + s3 * CAP / 2, rt, F_BOLD, s3, WHITE, align='c', spacing=0.08))
     # contenuti: scala massima che sta sopra al piede, colonne bilanciate
     lim = VH - M_ - FOOT - 0.7
     best = None
-    for split in range(3, 13):
+    for split in range(2, len(U['days'])):
         lo, hi = 0.4, 1.3
         for _ in range(18):
             k = (lo + hi) / 2
@@ -383,16 +479,19 @@ def right_page():
 # ================================================================== montaggio
 FDS_TIMBRO = (8.90, 3.58, 1.85)       # centro x, y e diametro dell'anello (cm, rifilo): a destra dell'albero, sotto i loghi
 
-def build(M, out):
-    left_img, lrect, logos, boxes = left_panel(M)
+def build(uscita, M, out):
+    global U
+    U = USCITE[uscita]
+    left_img, lrect, logos, boxes = left_panel(M) if U['left'] == 'albero' else left_poster(M, U['left'])
     rdoc, k, split = right_page()
     doc = fitz.open(); page = doc.new_page(width=PW_ * PT, height=PH_ * PT)
     page.insert_image(R(*lrect), pixmap=left_img, keep_proportion=False)
     for pm, r in logos:
         page.insert_image(R(*r), pixmap=pm, keep_proportion=False)
-    cx, cy, d = FDS_TIMBRO                                            # logo FdS vettoriale (CMYK nativo), senza disco
-    S = d / (2 * LOGO_R)
-    page.show_pdf_page(R(cx - S / 2, cy - S / 2, cx + S / 2, cy + S / 2), fitz.open(DECL), 0)
+    if U['left'] == 'albero':                                          # logo FdS vettoriale (CMYK nativo), senza disco
+        cx, cy, d = FDS_TIMBRO
+        S = d / (2 * LOGO_R)
+        page.show_pdf_page(R(cx - S / 2, cy - S / 2, cx + S / 2, cy + S / 2), fitz.open(DECL), 0)
     rp = rdoc[0]
     clip = fitz.Rect(VB * PT, 0, rp.rect.width, rp.rect.height)        # senza l'abbondanza a sinistra
     page.show_pdf_page(R(HALF, -BL, TW + BL, TH + BL), rdoc, 0, clip=clip, keep_proportion=False)
@@ -414,11 +513,11 @@ def build(M, out):
             if m and doc.xref_get_key(int(m.group(1)), 'N')[1] == '4':
                 doc.xref_set_key(x, 'ColorSpace', '/DeviceCMYK')
     n = fix_smask.fix(doc)
-    doc.set_metadata({'title': "Marsala C'è – L'Albero dei Sogni e programma La Fabbrica dei Sogni 220x140 mm",
+    doc.set_metadata({'title': U['title'],
                       'author': 'Clickoso', 'creator': 'La Fabbrica dei Sogni · Marsala 2026'})
     doc.save(out, garbage=3, deflate=True); doc.close()
     print('ok', out, 'scala programma', round(k, 3), 'colonne', split, 'smask', n, 'loghi', boxes)
 
 
 if __name__ == '__main__':
-    build(sys.argv[1], sys.argv[2])
+    build(sys.argv[1], sys.argv[2], sys.argv[3])

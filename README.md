@@ -11,7 +11,7 @@ Tutti i materiali sono composti in Python a partire dagli stessi dati del progra
 | Cartello di affissione | `src/build_cartello.py` | PDF esecutivo 145×96 cm + 0,5 cm di abbondanza, CMYK FOGRA39, OutputIntent PDF/X |
 | Carosello social | `src/social.py` | 11 PNG 1080×1350 (4:5), RGB |
 | Locandina promozionale apertura 8 dicembre | `src/opening.py` | PNG 1080×1920 (9:16) per WhatsApp e Stato |
-| Marsala C'è 18 dicembre: L'Albero dei Sogni + programma dal 20 dicembre | `src/marsala_ce.py` | PDF 220×140 mm + 3 mm di abbondanza, CMYK FOGRA39 |
+| Marsala C'è 18 dicembre (L'Albero dei Sogni + programma dal 20/12) e 23 dicembre (Capodanno con Mario Venuti + programma dal 23/12) | `src/marsala_ce.py` | PDF 220×140 mm + 3 mm di abbondanza, CMYK FOGRA39 |
 
 ## Requisiti
 
@@ -29,7 +29,7 @@ python3 build_cartello.py ../out/Cartello.pdf   # esecutivo di stampa
 python3 verify.py ../out/Cartello.pdf           # controlla TrimBox, OutputIntent, maschere e colori
 python3 social.py ../out/social                 # carosello
 python3 opening.py ../out/apertura.png          # locandina dell'apertura
-python3 marsala_ce.py <cartella materiale> ../out/marsala_ce.pdf   # pagina Marsala C'è (locandina e loghi del cliente non sono nel repo)
+python3 marsala_ce.py 23dic <cartella materiale> ../out/marsala_ce.pdf   # pagina Marsala C'è, uscita 18dic | 23dic (locandina e loghi del cliente non sono nel repo)
 ```
 
 Le risorse grafiche vengono lette da `assets/`; per usarne altre impostare `FDS_ASSETS=/percorso/assets`.
@@ -47,7 +47,7 @@ In `src/cartello.py`:
 - `CONTRADE`: fuori dal centro, nelle contrade
 
 La locandina dell'apertura ha i suoi testi in cima a `src/opening.py`.
-Il programma della pagina Marsala C'è è in `DAYS`, `VISITARE` e `PRESEPI` dentro `src/marsala_ce.py`, preso dal sito.
+Il programma della pagina Marsala C'è è in `DAYS_*`, `VISITARE_*` e `PRESEPI_*` (una serie per uscita, elenco in `USCITE`) dentro `src/marsala_ce.py`, preso dal sito.
 
 ## Risorse (`assets/`)
 
